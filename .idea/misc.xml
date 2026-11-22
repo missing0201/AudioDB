@@ -12,6 +12,7 @@
         <option value="$PROJECT_DIR$/Auth-service/pom.xml" />
         <option value="$PROJECT_DIR$/AudioDB-security/pom.xml" />
         <option value="$PROJECT_DIR$/Api-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/User-service/pom.xml" />
       </list>
     </option>
   </component>

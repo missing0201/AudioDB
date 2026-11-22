@@ -16,6 +16,7 @@
         <module>Used-market-service</module>
         <module>AudioDB-security</module>
         <module>Api-gateway</module>
+        <module>User-service</module>
     </modules>
 
     <properties>

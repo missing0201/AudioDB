@@ -8,19 +8,12 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="Player-service" />
+        <module name="User-service" />
         <module name="Sound-signature-service" />
-        <module name="AudioDB-security" />
         <module name="Api-gateway" />
-        <module name="Personal-Audio-service" />
-      </profile>
-      <profile name="Annotation profile for AudioDB" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
-        </processorPath>
         <module name="Used-market-service" />
+        <module name="AudioDB-security" />
+        <module name="Personal-Audio-service" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -38,6 +31,7 @@
       <module name="Player-service" options="-parameters" />
       <module name="Sound-signature-service" options="-parameters" />
       <module name="Used-market-service" options="-parameters" />
+      <module name="User-service" options="-parameters" />
     </option>
   </component>
 </project>
