@@ -1,0 +1,42 @@
+package com.pm.personalaudioservice.model;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"brand_id", "model"})
+        }
+)
+@Getter
+@Setter
+public class Headphone {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name= "brand_id")
+    private Brand brand;
+
+    @NotNull
+    private String model;
+
+    @NotNull
+    @PositiveOrZero
+    private BigDecimal msrp;
+
+    @OneToMany(mappedBy = "headphone", cascade = CascadeType.ALL,orphanRemoval = true)
+    @JsonManagedReference
+    private List<Driver> drivers = new ArrayList<>();
+}

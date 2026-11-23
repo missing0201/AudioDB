@@ -13,7 +13,7 @@
     </parent>
 
     <groupId>com.pm</groupId>
-    <artifactId>Personal-Audio-service</artifactId>
+    <artifactId>Personal-audio-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
     <name>EarphonesDB</name>
@@ -98,6 +98,10 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
     </dependencies>
 

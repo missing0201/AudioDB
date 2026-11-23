@@ -5,11 +5,15 @@ import com.pm.playerservice.model.dac.DacSpec;
 import jakarta.persistence.*;
 import jakarta.validation.Constraint;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(uniqueConstraints ={
         @UniqueConstraint(columnNames= {"brand_id","model"})
         })
+@Getter
+@Setter
 public class Player {
 
     @Id
@@ -53,49 +57,9 @@ public class Player {
                   : PlayerType.AMP;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Brand getBrand() {
-        return brand;
-    }
-
-    public void setBrand(Brand brand) {
-        this.brand = brand;
-    }
-
-    public String getModel() {
-        return model;
-    }
-
-    public void setModel(String model) {
-        this.model = model;
-    }
-
-    public PlayerType getPlayerType() {
-        return playerType;
-    }
-
-    public void setPlayerType(PlayerType playerType) {
-        this.playerType = playerType;
-    }
-
-    public DacSpec getDacSpec() {
-        return dacSpec;
-    }
-
     public void setDacSpec(DacSpec dacSpec) {
         this.dacSpec = dacSpec;
         if (dacSpec != null) dacSpec.setPlayer(this);
-    }
-
-    public AmpSpec getAmpSpec() {
-        return ampSpec;
     }
 
     public void setAmpSpec(AmpSpec ampSpec) {

@@ -1,9 +1,12 @@
 package com.pm.playerservice.model.dac;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"dac_spec_id","model_id"})})
+@Getter @Setter
 public class DacChip {
 
     @Id
@@ -19,36 +22,4 @@ public class DacChip {
     private DacChipModel model;
 
     private int quantity;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public DacSpec getDacSpec() {
-        return dacSpec;
-    }
-
-    public void setDacSpec(DacSpec dacSpec) {
-        this.dacSpec = dacSpec;
-    }
-
-    public DacChipModel getModel() {
-        return model;
-    }
-
-    public void setModel(DacChipModel model) {
-        this.model = model;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
 }
