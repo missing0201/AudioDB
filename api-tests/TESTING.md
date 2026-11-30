@@ -2,6 +2,12 @@
 
 These `.http` files run in IntelliJ's built-in **HTTP Client**. Open a file and click the green ▶ next to a request, or use "Run all requests in file". Responses show up in the Services tool window. The `> {% ... %}` blocks run after each response. They save ids (`client.global.set`) so later requests can use them, and they check results (`client.test`).
 
+**No IntelliJ Ultimate?** Run everything with Docker instead. It needs no Java and no paid IDE:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File H:\Java\AudioDB\api-tests\run-api-tests.ps1
+```
+
 ## How a request travels
 
 ```
@@ -58,11 +64,17 @@ Quick alternative for a single token: the API's **Test** tab in Auth0 gives you 
 
 ## Issues found while writing these (worth fixing)
 
-Fixed already: `DELETE /player/{id}` now uses `@PathVariable`. The gateway and Media-service now have `public-get-paths`, so listing search, ratings and public images work without a token. When you add a public GET to a service, also add it, with the `/api` prefix, to the gateway's `audiodb.security.public-get-paths`.
+Fixed already: `DELETE /player/{id}` now uses `@PathVariable`. The signature endpoints forward the caller's JWT to Sound-signature-service over gRPC (`BearerTokenForwardingInterceptor`). The gateway and Media-service now have `public-get-paths`, so listing search, ratings and public images work without a token. When you add a public GET to a service, also add it, with the `/api` prefix, to the gateway's `audiodb.security.public-get-paths`.
 
 Still open:
 
-4. **`PUT /player/{id}` only accepts a DAC body** (`DacRequestDTO`). You can't update an AMP or DAC_AMP this way.
+1. **A duplicate player returns 401** ("Player Already Exist!"). It should be 409 Conflict. 401 tells clients to log in again.
+2. **Updating an IEM or headphone requires a non-empty `drivers` list** ("Driver field null!"), but creating one doesn't.
+3. **`PUT /player/{id}` only accepts a DAC body** (`DacRequestDTO`), and the body still needs `"type": "DAC"` because the DTO inherits `@JsonTypeInfo`. You can't update an AMP or DAC_AMP this way.
+
+Also good to know:
+
+4. **Every request checks its status code.** A request without a specific check must return 2xx. Test names are unique per run (`{{$timestamp}}`), so an interrupted run doesn't break the next one. Its rows stay behind, though: delete leftover "Test ..." items by hand.
 5. **Auth0 user ids contain `|`** (`auth0|abc...`), so URL-encode them in paths (`auth0%7Cabc...`). The auth file stores encoded copies as `userAIdEnc` / `userBIdEnc`.
 6. **The `/drivertype` POST returns 200, not 201,** unlike the other create endpoints.
 

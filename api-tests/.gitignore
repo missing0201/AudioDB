@@ -1,2 +1,4 @@
 # Real secrets and test passwords live here: never commit it.
 http-client.private.env.json
+reports/
+sample.jpg

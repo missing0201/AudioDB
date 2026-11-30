@@ -7,7 +7,10 @@ Content-Type: application/json
 
 { "otherUserId": "{{userBId}}" }
 
-> {% client.global.set("conversationId", response.body.id); %}
+> {%
+    client.test("POST /messages/conversations -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("conversationId", response.body.id);
+%}
 
 ### A sends a message; listingId is optional (attaches a listing card)
 POST {{base}}/messages/conversations/{{conversationId}}/messages
@@ -22,13 +25,19 @@ Content-Type: application/json
 GET {{base}}/messages/conversations
 Authorization: Bearer {{userBToken}}
 
+> {% client.test("GET /messages/conversations -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/messages/conversations/{{conversationId}}/messages?limit=30
 Authorization: Bearer {{userBToken}}
 
+> {% client.test("GET /messages/conversations/{{conversationId}}/messages -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 POST {{base}}/messages/conversations/{{conversationId}}/read
 Authorization: Bearer {{userBToken}}
+
+> {% client.test("POST /messages/conversations/{{conversationId}}/read -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### Admin is not in this conversation: should be refused
 GET {{base}}/messages/conversations/{{conversationId}}/messages

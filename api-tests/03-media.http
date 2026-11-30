@@ -27,6 +27,8 @@ Content-Type: image/jpeg
 POST {{base}}/media/{{photoId}}/confirm
 Authorization: Bearer {{userAToken}}
 
+> {% client.test("POST /media/{{photoId}}/confirm -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ### Public asset: downloadable with no token (?size=thumb|medium|original)
 GET {{base}}/media/{{photoId}}?size=thumb
 
@@ -48,11 +50,16 @@ Content-Type: image/jpeg
 < ./sample.jpg
 --AudioDbBoundary--
 
-> {% client.global.set("proofId", response.body.id); %}
+> {%
+    client.test("POST /media -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("proofId", response.body.id);
+%}
 
 ###
 POST {{base}}/media/{{proofId}}/confirm
 Authorization: Bearer {{userAToken}}
+
+> {% client.test("POST /media/{{proofId}}/confirm -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### Private asset: user B should be denied...
 GET {{base}}/media/{{proofId}}
@@ -66,6 +73,8 @@ Authorization: Bearer {{userAToken}}
 Content-Type: application/json
 
 { "userId": "{{userBId}}" }
+
+> {% client.test("POST /media/{{proofId}}/grants -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 GET {{base}}/media/{{proofId}}

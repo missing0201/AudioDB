@@ -3,22 +3,40 @@
 DELETE {{base}}/media/{{photoId}}
 Authorization: Bearer {{userAToken}}
 
+> {% client.test("DELETE /media/{{photoId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 DELETE {{base}}/media/{{proofId}}
 Authorization: Bearer {{userAToken}}
+
+> {% client.test("DELETE /media/{{proofId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 DELETE {{base}}/player/{{playerId}}
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("DELETE /player/{{playerId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 DELETE {{base}}/hp/{{headphoneId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("DELETE /hp/{{headphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### May fail if a listing still references it; that's a useful thing to learn too
 DELETE {{base}}/iem/{{earphoneId}}
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("DELETE /iem/{{earphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 DELETE {{base}}/drivertype/{{driverTypeId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("DELETE /drivertype/{{driverTypeId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
+###
+DELETE {{base}}/player/{{ampId}}
+Authorization: Bearer {{adminToken}}
+
+> {% client.test("DELETE /player/{{ampId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}

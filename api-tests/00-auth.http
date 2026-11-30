@@ -39,6 +39,7 @@ GET {{base}}/users/me
 Authorization: Bearer {{userAToken}}
 
 > {%
+    client.test("GET /users/me -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
     client.global.set("userAId", response.body.userId);
     client.global.set("userAIdEnc", encodeURIComponent(response.body.userId));  // "auth0|..." needs %7C in URLs
 %}
@@ -48,6 +49,7 @@ GET {{base}}/users/me
 Authorization: Bearer {{userBToken}}
 
 > {%
+    client.test("GET /users/me -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
     client.global.set("userBId", response.body.userId);
     client.global.set("userBIdEnc", encodeURIComponent(response.body.userId));
 %}

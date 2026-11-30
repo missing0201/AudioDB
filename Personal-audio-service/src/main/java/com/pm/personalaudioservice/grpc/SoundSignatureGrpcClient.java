@@ -23,7 +23,10 @@ public class SoundSignatureGrpcClient {
                 ServerPort
         );
 
-        ManagedChannel channel = ManagedChannelBuilder.forAddress(serverAddress, ServerPort).usePlaintext().build();
+        ManagedChannel channel = ManagedChannelBuilder.forAddress(serverAddress, ServerPort)
+                .usePlaintext()
+                .intercept(new BearerTokenForwardingInterceptor())   // forward the caller's JWT
+                .build();
 
         blockingStub = SoundSignatureServiceGrpc.newBlockingStub(channel);
     }

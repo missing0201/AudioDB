@@ -6,7 +6,7 @@ POST {{base}}/drivertype
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "driverType": "Test Planar" }
+{ "driverType": "Test Planar {{$timestamp}}" }
 
 > {%
     client.test("driver type created", () => client.assert(response.status === 200));
@@ -17,16 +17,22 @@ Content-Type: application/json
 GET {{base}}/drivertype
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("GET /drivertype -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/drivertype/{{driverTypeId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("GET /drivertype/{{driverTypeId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 PUT {{base}}/drivertype/{{driverTypeId}}
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "driverType": "Test Planar (renamed)" }
+{ "driverType": "Test Planar R {{$timestamp}}" }
+
+> {% client.test("PUT /drivertype/{{driverTypeId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### ---------- Earphones (IEMs) ----------
 # brandId must already exist in the DB (check your Flyway seed data).
@@ -36,7 +42,7 @@ Content-Type: application/json
 
 {
   "brandId": 1,
-  "model": "Test IEM",
+  "model": "Test IEM {{$timestamp}}",
   "msrp": 199.00,
   "drivers": [ { "driverTypeId": {{driverTypeId}}, "quantity": 2 } ]
 }
@@ -50,16 +56,22 @@ Content-Type: application/json
 GET {{base}}/iem
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("GET /iem -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/iem/{{earphoneId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("GET /iem/{{earphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 PUT {{base}}/iem/{{earphoneId}}
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "brandId": 1, "model": "Test IEM v2", "msrp": 249.00, "drivers": [] }
+{ "brandId": 1, "model": "Test IEM v2 {{$timestamp}}", "msrp": 249.00, "drivers": [ { "driverTypeId": {{driverTypeId}}, "quantity": 1 } ] }
+
+> {% client.test("PUT /iem/{{earphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### Signature (goes through gRPC to Sound-signature-service on :9001)
 # primarySignature: NEUTRAL, V_SHAPED, WARM, BRIGHT, BASS_HEAVY, ANALYTICAL, DARK
@@ -69,40 +81,53 @@ Content-Type: application/json
 
 { "primarySignature": "WARM", "bassScore": 7.5, "midsScore": 6.0, "trebleScore": 4.5, "description": "Smooth and warm" }
 
+> {% client.test("PUT /iem/{{earphoneId}}/signature -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/iem/{{earphoneId}}/signature
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("GET /iem/{{earphoneId}}/signature -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### ---------- Headphones ----------
 POST {{base}}/hp
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "brandId": 1, "model": "Test HP", "msrp": 499.00, "drivers": [ { "driverTypeId": {{driverTypeId}}, "quantity": 1 } ] }
+{ "brandId": 1, "model": "Test HP {{$timestamp}}", "msrp": 499.00, "drivers": [ { "driverTypeId": {{driverTypeId}}, "quantity": 1 } ] }
 
-> {% client.global.set("headphoneId", response.body.id); %}
+> {%
+    client.test("POST /hp -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("headphoneId", response.body.id);
+%}
 
 ###
 GET {{base}}/hp
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("GET /hp -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/hp/{{headphoneId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("GET /hp/{{headphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 PUT {{base}}/hp/{{headphoneId}}
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "brandId": 1, "model": "Test HP v2", "msrp": 549.00, "drivers": [] }
+{ "brandId": 1, "model": "Test HP v2 {{$timestamp}}", "msrp": 549.00, "drivers": [ { "driverTypeId": {{driverTypeId}}, "quantity": 2 } ] }
+
+> {% client.test("PUT /hp/{{headphoneId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### ---------- Players (DAC / AMP / DAC_AMP; "type" picks the subtype) ----------
 POST {{base}}/player
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "type": "DAC", "brand": "TestBrand", "model": "Test DAC", "dacSpec": { "bitDepth": 32, "overSampling": true, "chips": [] } }
+{ "type": "DAC", "brand": "Topping", "model": "Test DAC {{$timestamp}}", "dacSpec": { "bitDepth": 32, "overSampling": true, "chips": [] } }
 
 > {%
     client.test("player created", () => client.assert(response.status === 201));
@@ -114,27 +139,40 @@ POST {{base}}/player
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "type": "AMP", "brand": "TestBrand", "model": "Test AMP",
+{ "type": "AMP", "brand": "Topping", "model": "Test AMP {{$timestamp}}",
   "ampSpec": { "powerOutput": 1.5, "minImpedance": 16, "maxImpedance": 300, "ampClass": "AB" } }
+
+> {%
+    client.test("POST /player (AMP) -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("ampId", response.body.id);
+%}
 
 ###
 GET {{base}}/player
 Authorization: Bearer {{adminToken}}
 
+> {% client.test("GET /player -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/player?type=DAC
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("GET /player -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ###
 GET {{base}}/player/{{playerId}}
 Authorization: Bearer {{adminToken}}
 
-### NOTE: PUT only accepts a DAC-shaped body (controller takes DacRequestDTO)
+> {% client.test("GET /player/{{playerId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
+### NOTE: PUT only accepts a DAC body, and still needs "type": "DAC" (DacRequestDTO inherits @JsonTypeInfo)
 PUT {{base}}/player/{{playerId}}
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "brand": "TestBrand", "model": "Test DAC v2", "dacSpec": { "bitDepth": 24, "overSampling": false, "chips": [] } }
+{ "type": "DAC", "brand": "Topping", "model": "Test DAC v2 {{$timestamp}}", "dacSpec": { "bitDepth": 24, "overSampling": false, "chips": [] } }
+
+> {% client.test("PUT /player/{{playerId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### ---------- Negative checks (expect 401 / 403) ----------
 GET {{base}}/iem

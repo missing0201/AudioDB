@@ -26,7 +26,7 @@ Content-Type: application/json
 %}
 
 ### Search is public: no token needed
-GET {{base}}/listings?productType=EARPHONE&maxPrice=500&sort=newest&page=0&size=20
+GET {{base}}/listings?productType=EARPHONE&currency=GBP&maxPrice=500&sort=newest&page=0&size=20
 
 > {% client.test("public search works without a token", () => client.assert(response.status === 200)); %}
 
@@ -34,12 +34,16 @@ GET {{base}}/listings?productType=EARPHONE&maxPrice=500&sort=newest&page=0&size=
 GET {{base}}/listings/{{listingId}}
 Authorization: Bearer {{userBToken}}
 
+> {% client.test("GET /listings/{{listingId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 PATCH {{base}}/listings/{{listingId}}
 Authorization: Bearer {{userAToken}}
 Content-Type: application/json
 
 { "price": 140.00 }
+
+> {% client.test("PATCH /listings/{{listingId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### Someone else can't edit it
 PATCH {{base}}/listings/{{listingId}}
@@ -67,13 +71,19 @@ Content-Type: application/json
 GET {{base}}/trades/mine
 Authorization: Bearer {{userAToken}}
 
+> {% client.test("GET /trades/mine -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 GET {{base}}/trades/{{tradeId}}
 Authorization: Bearer {{userBToken}}
 
+> {% client.test("GET /trades/{{tradeId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ### A (seller) accepts
 POST {{base}}/trades/{{tradeId}}/accept
 Authorization: Bearer {{userAToken}}
+
+> {% client.test("POST /trades/{{tradeId}}/accept -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### A ships, with the private postage proof
 POST {{base}}/trades/{{tradeId}}/ship
@@ -81,6 +91,8 @@ Authorization: Bearer {{userAToken}}
 Content-Type: application/json
 
 { "carrier": "Royal Mail", "trackingNumber": "AB123456789GB", "proofAssetId": "{{proofId}}" }
+
+> {% client.test("POST /trades/{{tradeId}}/ship -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### B confirms receipt
 POST {{base}}/trades/{{tradeId}}/confirm
@@ -95,14 +107,21 @@ Content-Type: application/json
 
 { "tradeId": {{tradeId}}, "stars": 5, "comment": "Fast shipping" }
 
-> {% client.global.set("ratingId", response.body.id); %}
+> {%
+    client.test("POST /ratings -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("ratingId", response.body.id);
+%}
 
 ### Public: ratings for the seller
 GET {{base}}/ratings/user/{{userAIdEnc}}?page=0&size=20
 
+> {% client.test("GET /ratings/user/{{userAIdEnc}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ### Admin only (needs admin:market)
 DELETE {{base}}/ratings/{{ratingId}}
 Authorization: Bearer {{adminToken}}
+
+> {% client.test("DELETE /ratings/{{ratingId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### ---------- Unhappy paths: decline and cancel ----------
 POST {{base}}/listings
@@ -112,7 +131,10 @@ Content-Type: application/json
 { "productType": "EARPHONE", "productId": {{earphoneId}}, "condition": "GOOD",
   "price": 90.00, "currency": "GBP", "country": "GB", "city": "Leeds" }
 
-> {% client.global.set("listing2Id", response.body.id); %}
+> {%
+    client.test("POST /listings -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("listing2Id", response.body.id);
+%}
 
 ###
 POST {{base}}/trades
@@ -121,12 +143,17 @@ Content-Type: application/json
 
 { "listingId": {{listing2Id}} }
 
-> {% client.global.set("trade2Id", response.body.id); %}
+> {%
+    client.test("POST /trades -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("trade2Id", response.body.id);
+%}
 
 ###
 POST {{base}}/trades/{{trade2Id}}/decline
 Authorization: Bearer {{userAToken}}
 
+> {% client.test("POST /trades/{{trade2Id}}/decline -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
 ###
 POST {{base}}/trades
 Authorization: Bearer {{userBToken}}
@@ -134,11 +161,16 @@ Content-Type: application/json
 
 { "listingId": {{listing2Id}} }
 
-> {% client.global.set("trade3Id", response.body.id); %}
+> {%
+    client.test("POST /trades -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300)));
+    client.global.set("trade3Id", response.body.id);
+%}
 
 ###
 POST {{base}}/trades/{{trade3Id}}/cancel
 Authorization: Bearer {{userBToken}}
+
+> {% client.test("POST /trades/{{trade3Id}}/cancel -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
 ### Illegal transition: a cancelled trade can't be accepted (expect 4xx)
 POST {{base}}/trades/{{trade3Id}}/accept
@@ -149,3 +181,5 @@ Authorization: Bearer {{userAToken}}
 ### Cancel the listing (soft delete)
 DELETE {{base}}/listings/{{listing2Id}}
 Authorization: Bearer {{userAToken}}
+
+> {% client.test("DELETE /listings/{{listing2Id}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
