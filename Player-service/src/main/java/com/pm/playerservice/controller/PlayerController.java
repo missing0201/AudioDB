@@ -50,7 +50,7 @@ public class PlayerController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('delete:players')")
-    public ResponseEntity<Void> deletePlayer(@RequestParam Long id){
+    public ResponseEntity<Void> deletePlayer(@PathVariable Long id){
         playerService.deletePlayer(id);
         return ResponseEntity.noContent().build();
     }

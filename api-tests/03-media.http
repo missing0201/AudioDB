@@ -1,0 +1,92 @@
+### Media-service (/media). Put any small JPEG next to this file as sample.jpg first.
+### purpose: AVATAR, LISTING_PHOTO, POSTAGE_PROOF (private), CATALOG_IMAGE (admin only)
+### Uploads start PENDING; POST /{id}/confirm makes them READY.
+
+### Upload a listing photo as user A
+POST {{base}}/media
+Authorization: Bearer {{userAToken}}
+Content-Type: multipart/form-data; boundary=AudioDbBoundary
+
+--AudioDbBoundary
+Content-Disposition: form-data; name="purpose"
+
+LISTING_PHOTO
+--AudioDbBoundary
+Content-Disposition: form-data; name="file"; filename="sample.jpg"
+Content-Type: image/jpeg
+
+< ./sample.jpg
+--AudioDbBoundary--
+
+> {%
+    client.test("photo uploaded", () => client.assert(response.status === 201));
+    client.global.set("photoId", response.body.id);
+%}
+
+###
+POST {{base}}/media/{{photoId}}/confirm
+Authorization: Bearer {{userAToken}}
+
+### Public asset: downloadable with no token (?size=thumb|medium|original)
+GET {{base}}/media/{{photoId}}?size=thumb
+
+> {% client.test("public photo needs no token", () => client.assert(response.status === 200)); %}
+
+### Upload a PRIVATE postage proof (used by the ship step in 04-market.http)
+POST {{base}}/media
+Authorization: Bearer {{userAToken}}
+Content-Type: multipart/form-data; boundary=AudioDbBoundary
+
+--AudioDbBoundary
+Content-Disposition: form-data; name="purpose"
+
+POSTAGE_PROOF
+--AudioDbBoundary
+Content-Disposition: form-data; name="file"; filename="sample.jpg"
+Content-Type: image/jpeg
+
+< ./sample.jpg
+--AudioDbBoundary--
+
+> {% client.global.set("proofId", response.body.id); %}
+
+###
+POST {{base}}/media/{{proofId}}/confirm
+Authorization: Bearer {{userAToken}}
+
+### Private asset: user B should be denied...
+GET {{base}}/media/{{proofId}}
+Authorization: Bearer {{userBToken}}
+
+> {% client.test("stranger can't read private proof", () => client.assert(response.status === 403 || response.status === 404)); %}
+
+### ...until user A grants access
+POST {{base}}/media/{{proofId}}/grants
+Authorization: Bearer {{userAToken}}
+Content-Type: application/json
+
+{ "userId": "{{userBId}}" }
+
+###
+GET {{base}}/media/{{proofId}}
+Authorization: Bearer {{userBToken}}
+
+> {% client.test("granted user can read", () => client.assert(response.status === 200)); %}
+
+### Non-admin uploading CATALOG_IMAGE should be refused
+POST {{base}}/media
+Authorization: Bearer {{userBToken}}
+Content-Type: multipart/form-data; boundary=AudioDbBoundary
+
+--AudioDbBoundary
+Content-Disposition: form-data; name="purpose"
+
+CATALOG_IMAGE
+--AudioDbBoundary
+Content-Disposition: form-data; name="file"; filename="sample.jpg"
+Content-Type: image/jpeg
+
+< ./sample.jpg
+--AudioDbBoundary--
+
+> {% client.test("CATALOG_IMAGE admin only", () => client.assert(response.status === 403)); %}

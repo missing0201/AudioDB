@@ -4,6 +4,8 @@
     <file url="file://$PROJECT_DIR$/Api-gateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/AudioDB-security/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Auth-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Media-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Messaging-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Personal-audio-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Player-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Sound-signature-service/src/main/java" charset="UTF-8" />

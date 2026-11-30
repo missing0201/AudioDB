@@ -1,0 +1,25 @@
+### User-service (/users). Any logged-in user.
+
+### First call creates the profile if it doesn't exist yet
+GET {{base}}/users/me
+Authorization: Bearer {{userAToken}}
+
+###
+PUT {{base}}/users/me
+Authorization: Bearer {{userAToken}}
+Content-Type: application/json
+
+{ "userName": "seller_test", "bio": "I sell IEMs", "avatarUrl": null, "country": "GB" }
+
+### Look someone up by Auth0 id (encoded, because "auth0|abc" contains a pipe)
+GET {{base}}/users/{{userAIdEnc}}
+Authorization: Bearer {{userBToken}}
+
+### Validation check: lowercase country should be 400
+PUT {{base}}/users/me
+Authorization: Bearer {{userAToken}}
+Content-Type: application/json
+
+{ "userName": "seller_test", "country": "gb" }
+
+> {% client.test("bad country -> 400", () => client.assert(response.status === 400)); %}

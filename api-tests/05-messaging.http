@@ -1,0 +1,37 @@
+### Messaging-service (/messages). Needs userBId from 00-auth.http.
+
+### A opens (or reopens) a conversation with B
+POST {{base}}/messages/conversations
+Authorization: Bearer {{userAToken}}
+Content-Type: application/json
+
+{ "otherUserId": "{{userBId}}" }
+
+> {% client.global.set("conversationId", response.body.id); %}
+
+### A sends a message; listingId is optional (attaches a listing card)
+POST {{base}}/messages/conversations/{{conversationId}}/messages
+Authorization: Bearer {{userAToken}}
+Content-Type: application/json
+
+{ "body": "Hi, still interested?", "listingId": {{listingId}} }
+
+> {% client.test("message sent", () => client.assert(response.status === 201)); %}
+
+### B sees one unread
+GET {{base}}/messages/conversations
+Authorization: Bearer {{userBToken}}
+
+###
+GET {{base}}/messages/conversations/{{conversationId}}/messages?limit=30
+Authorization: Bearer {{userBToken}}
+
+###
+POST {{base}}/messages/conversations/{{conversationId}}/read
+Authorization: Bearer {{userBToken}}
+
+### Admin is not in this conversation: should be refused
+GET {{base}}/messages/conversations/{{conversationId}}/messages
+Authorization: Bearer {{adminToken}}
+
+> {% client.test("outsider can't read", () => client.assert(response.status === 403 || response.status === 404)); %}

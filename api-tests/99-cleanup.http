@@ -1,0 +1,24 @@
+### Deletes what the other files created. Run last.
+
+DELETE {{base}}/media/{{photoId}}
+Authorization: Bearer {{userAToken}}
+
+###
+DELETE {{base}}/media/{{proofId}}
+Authorization: Bearer {{userAToken}}
+
+###
+DELETE {{base}}/player/{{playerId}}
+Authorization: Bearer {{adminToken}}
+
+###
+DELETE {{base}}/hp/{{headphoneId}}
+Authorization: Bearer {{adminToken}}
+
+### May fail if a listing still references it; that's a useful thing to learn too
+DELETE {{base}}/iem/{{earphoneId}}
+Authorization: Bearer {{adminToken}}
+
+###
+DELETE {{base}}/drivertype/{{driverTypeId}}
+Authorization: Bearer {{adminToken}}

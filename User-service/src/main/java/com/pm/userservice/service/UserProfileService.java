@@ -30,7 +30,7 @@ public class UserProfileService {
 
     public UserProfile update(String auth0Id, UpdateProfileRequest req) {
         UserProfile p = getOrCreate(auth0Id);
-        p.setUserName(req.displayName());
+        p.setUserName(req.userName());
         p.setBio(req.bio());
         p.setAvatarUrl(req.avatarUrl());
         p.setCountry(req.country());

@@ -17,6 +17,8 @@
         <module>AudioDB-security</module>
         <module>Api-gateway</module>
         <module>User-service</module>
+        <module>Media-service</module>
+        <module>Messaging-service</module>
     </modules>
 
     <properties>

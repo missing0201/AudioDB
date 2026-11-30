@@ -1,0 +1,53 @@
+### Run this file FIRST. Each request stores an access token for the other files.
+### Tokens expire (Auth0 default: 24h); just re-run this file when you get 401s.
+
+### Admin token (user that has all the catalog permissions + admin:market, admin:media)
+POST https://{{auth0Domain}}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=http://auth0.com/oauth/grant-type/password-realm&realm=Username-Password-Authentication&username={{adminEmail}}&password={{adminPassword}}&audience={{audience}}&client_id={{clientId}}&client_secret={{clientSecret}}&scope=openid
+
+> {%
+    client.test("admin token issued", () => client.assert(response.status === 200, response.body.error_description));
+    client.global.set("adminToken", response.body.access_token);
+%}
+
+### User A token (the SELLER in the market flow)
+POST https://{{auth0Domain}}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=http://auth0.com/oauth/grant-type/password-realm&realm=Username-Password-Authentication&username={{userAEmail}}&password={{userAPassword}}&audience={{audience}}&client_id={{clientId}}&client_secret={{clientSecret}}&scope=openid
+
+> {%
+    client.test("user A token issued", () => client.assert(response.status === 200, response.body.error_description));
+    client.global.set("userAToken", response.body.access_token);
+%}
+
+### User B token (the BUYER in the market flow)
+POST https://{{auth0Domain}}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=http://auth0.com/oauth/grant-type/password-realm&realm=Username-Password-Authentication&username={{userBEmail}}&password={{userBPassword}}&audience={{audience}}&client_id={{clientId}}&client_secret={{clientSecret}}&scope=openid
+
+> {%
+    client.test("user B token issued", () => client.assert(response.status === 200, response.body.error_description));
+    client.global.set("userBToken", response.body.access_token);
+%}
+
+### Who am I? Stores each user's Auth0 id (the JWT "sub") for later requests.
+GET {{base}}/users/me
+Authorization: Bearer {{userAToken}}
+
+> {%
+    client.global.set("userAId", response.body.userId);
+    client.global.set("userAIdEnc", encodeURIComponent(response.body.userId));  // "auth0|..." needs %7C in URLs
+%}
+
+###
+GET {{base}}/users/me
+Authorization: Bearer {{userBToken}}
+
+> {%
+    client.global.set("userBId", response.body.userId);
+    client.global.set("userBIdEnc", encodeURIComponent(response.body.userId));
+%}
