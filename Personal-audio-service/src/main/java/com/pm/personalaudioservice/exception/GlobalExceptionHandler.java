@@ -1,5 +1,6 @@
 package com.pm.personalaudioservice.exception;
 
+import io.grpc.StatusRuntimeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,26 @@ public class GlobalExceptionHandler {
                 error -> errors.put(error.getField(), error.getDefaultMessage()));
 
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    // Errors coming back from sound-signature-service over gRPC
+    @ExceptionHandler(StatusRuntimeException.class)
+    public ResponseEntity<Map<String, String>> handleGrpcException(StatusRuntimeException ex) {
+        HttpStatus status = switch (ex.getStatus().getCode()) {
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case ALREADY_EXISTS -> HttpStatus.CONFLICT;
+            case INVALID_ARGUMENT -> HttpStatus.BAD_REQUEST;
+            case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;
+            case PERMISSION_DENIED -> HttpStatus.FORBIDDEN;
+            default -> HttpStatus.BAD_GATEWAY;
+        };
+        log.warn("Sound signature call failed: {}", ex.getStatus());
+        String description = ex.getStatus().getDescription();
+        Map<String, String> errors = new HashMap<>();
+        errors.put("message", status == HttpStatus.BAD_GATEWAY || description == null
+                ? "Sound signature service error"
+                : description);
+        return ResponseEntity.status(status).body(errors);
     }
 
     @ExceptionHandler(ModelAlreadyExistsException.class)

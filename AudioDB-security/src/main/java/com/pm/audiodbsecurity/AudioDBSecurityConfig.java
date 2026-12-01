@@ -42,6 +42,9 @@ public class AudioDBSecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    // Spring forwards unhandled errors to /error; keep it open so callers see the real
+                    // status (404, 500...) instead of a 401 when an anonymous request fails.
+                    auth.requestMatchers("/error").permitAll();
                     if (publicGetPaths.length > 0) {
                         auth.requestMatchers(HttpMethod.GET, publicGetPaths).permitAll();
                     }
