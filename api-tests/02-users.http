@@ -1,4 +1,9 @@
-### User-service (/users). Any logged-in user.
+### User-service (/users). /users/me needs a login; /users/{id} is public.
+
+### No token: own profile is 401
+GET {{base}}/users/me
+
+> {% client.test("GET /users/me without token -> 401", () => client.assert(response.status === 401)); %}
 
 ### First call creates the profile if it doesn't exist yet
 GET {{base}}/users/me
@@ -20,6 +25,11 @@ GET {{base}}/users/{{userAIdEnc}}
 Authorization: Bearer {{userBToken}}
 
 > {% client.test("GET /users/{{userAIdEnc}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
+
+### Public profile without a token
+GET {{base}}/users/{{userAIdEnc}}
+
+> {% client.test("public profile without token -> 200", () => client.assert(response.status === 200)); %}
 
 ### Validation check: lowercase country should be 400
 PUT {{base}}/users/me

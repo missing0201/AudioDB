@@ -26,7 +26,6 @@ public class EarphoneController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('read:earphones')")
     @Operation(summary = "Get all earphones")
     public ResponseEntity<List<EarphoneResponseDTO>> getEarphones() {
         List<EarphoneResponseDTO> earphones = earphoneService.getEarphones();
@@ -34,7 +33,6 @@ public class EarphoneController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('read:earphones')")
     @Operation(summary = "Get earphone by id")
     public ResponseEntity<EarphoneResponseDTO> getEarphone(@PathVariable Long id) {
         EarphoneResponseDTO earphoneResponseDTO = earphoneService.getEarphone(id);
@@ -42,7 +40,6 @@ public class EarphoneController {
     }
 
     @GetMapping("/{id}/signature")
-    @PreAuthorize("hasAuthority('read:signatures')")
     @Operation(summary = "Get an earphone's signature")
     public ResponseEntity<SignatureResponseDTO> getEarphoneSignature(
             @PathVariable String id) {
@@ -51,7 +48,7 @@ public class EarphoneController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('create:earphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Create a new earphone")
     public ResponseEntity<EarphoneResponseDTO> createEarphone(@Valid @RequestBody EarphoneRequestDTO earphoneRequestDTO) {
         EarphoneResponseDTO earphoneResponseDTO = earphoneService.createEarphone(earphoneRequestDTO);
@@ -59,7 +56,7 @@ public class EarphoneController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('update:earphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Update an earphone by ID")
     public ResponseEntity<EarphoneResponseDTO> updateEarphone(@PathVariable Long id,
                                                               @Valid @RequestBody EarphoneRequestDTO earphoneRequestDTO) {
@@ -69,7 +66,7 @@ public class EarphoneController {
     }
 
     @PutMapping("/{id}/signature")
-    @PreAuthorize("hasAuthority('update:signatures')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Update an earphone's signature")
     public ResponseEntity<SignatureResponseDTO> updateEarphoneSignature(@PathVariable String id,
             @Valid @RequestBody SignatureRequestDTO signatureRequestDTO) {
@@ -78,7 +75,7 @@ public class EarphoneController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('delete:earphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Delete an earphone by ID")
     public ResponseEntity<Void> deleteEarphone(@PathVariable Long id) {
         earphoneService.deleteEarphone(id);

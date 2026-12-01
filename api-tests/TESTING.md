@@ -31,11 +31,14 @@ Pick the **gateway** environment in the HTTP Client's env dropdown. To skip the 
 
 ## One-time Auth0 setup
 
-Every service checks an Auth0 JWT: the issuer must be your tenant and the audience must be `https://audiodb-api`. Catalog endpoints also need **permissions** inside the token. The `permissions` claim becomes Spring authorities.
+Every service checks an Auth0 JWT: the issuer must be your tenant and the audience must be `https://audiodb-api`. Catalog **writes** and admin actions also need **permissions** inside the token. The `permissions` claim becomes Spring authorities. Catalog reads, listings, ratings, public profiles and public images need no token.
 
 1. **Auth0 → Applications → APIs → audiodb-api → Settings:** turn on *Enable RBAC* and *Add Permissions in the Access Token*.
 2. **Same API → Permissions:** add the permissions below.
-   `read:earphones create:earphones update:earphones delete:earphones read:signatures update:signatures read:headphones create:headphones update:headphones delete:headphones read:driver-types create:driver-types update:driver-types delete:driver-types read:players create:players update:players delete:players admin:market admin:media`
+   - `admin:personal-audio`: IEM, headphone, driver-type and signature writes
+   - `admin:player`: player writes
+   - `admin:market`: market moderation
+   - `admin:media`: catalog images and any asset
 3. **User Management → Roles:** create an `admin` role that has all of them.
 4. **Create 3 test users:** an admin (give them the role), user A (seller) and user B (buyer). A and B get no role.
 5. **Your application → Advanced Settings → Grant Types:** tick *Password*. In **Tenant Settings → Default Directory**, enter `Username-Password-Authentication`. This lets `00-auth.http` log in with email and password. Only do this on a dev tenant.
@@ -56,7 +59,7 @@ Quick alternative for a single token: the API's **Test** tab in Auth0 gives you 
 ## What to check on every endpoint
 
 - **Happy path:** you get the right status (200/201/204) and the right body.
-- **No token** → `401`. **Token without the permission** → `403`.
+- **No token** → `401` (except the public GETs). **Token without the permission** → `403`.
 - **Validation:** break one field (blank, too long, wrong enum) and expect `400` with a useful message.
 - **Ownership:** user B must not be able to edit or delete user A's things.
 - **Not found:** use an id like `999999` and expect `404`, not `500`.
@@ -80,4 +83,4 @@ Also good to know:
 
 ## Next step: automated tests
 
-Once the manual pass works, turn the important cases into `@SpringBootTest` + `MockMvc` tests in each service. Use `spring-security-test`'s `jwt()` post-processor to fake tokens and permissions, so you don't need Auth0, e.g. `.with(jwt().authorities(new SimpleGrantedAuthority("create:earphones")))`. They then run with `mvn test`.
+Once the manual pass works, turn the important cases into `@SpringBootTest` + `MockMvc` tests in each service. Use `spring-security-test`'s `jwt()` post-processor to fake tokens and permissions, so you don't need Auth0, e.g. `.with(jwt().authorities(new SimpleGrantedAuthority("admin:personal-audio")))`. They then run with `mvn test`.

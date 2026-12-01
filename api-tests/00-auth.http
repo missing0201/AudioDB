@@ -1,7 +1,7 @@
 ### Run this file FIRST. Each request stores an access token for the other files.
 ### Tokens expire (Auth0 default: 24h); just re-run this file when you get 401s.
 
-### Admin token (user that has all the catalog permissions + admin:market, admin:media)
+### Admin token (user with the admin role: admin:personal-audio, admin:player, admin:market, admin:media)
 POST https://{{auth0Domain}}/oauth/token
 Content-Type: application/x-www-form-urlencoded
 

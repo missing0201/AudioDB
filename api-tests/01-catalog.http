@@ -1,5 +1,5 @@
 ### Catalog: Personal-audio-service (/iem, /hp, /drivertype) and Player-service (/player)
-### Needs adminToken from 00-auth.http, carrying the read:/create:/update:/delete: permissions.
+### GETs are public. Writes need adminToken from 00-auth.http, carrying admin:personal-audio and admin:player.
 
 ### ---------- Driver types ----------
 POST {{base}}/drivertype
@@ -174,10 +174,18 @@ Content-Type: application/json
 
 > {% client.test("PUT /player/{{playerId}} -> 2xx", () => client.assert(response.status >= 200 && response.status < 300, "got " + response.status + ": " + JSON.stringify(response.body).substring(0, 300))); %}
 
-### ---------- Negative checks (expect 401 / 403) ----------
+### ---------- Public reads and negative checks (expect 200 / 401 / 403) ----------
 GET {{base}}/iem
 
-> {% client.test("no token -> 401", () => client.assert(response.status === 401)); %}
+> {% client.test("catalogue GET without token -> 200", () => client.assert(response.status === 200)); %}
+
+###
+POST {{base}}/iem
+Content-Type: application/json
+
+{ "brandId": 1, "model": "Should fail", "msrp": 1 }
+
+> {% client.test("write without token -> 401", () => client.assert(response.status === 401)); %}
 
 ###
 POST {{base}}/iem
@@ -186,6 +194,6 @@ Content-Type: application/json
 
 { "brandId": 1, "model": "Should fail", "msrp": 1 }
 
-> {% client.test("no create:earphones -> 403", () => client.assert(response.status === 403)); %}
+> {% client.test("no admin:personal-audio -> 403", () => client.assert(response.status === 403)); %}
 
 ### ---------- Cleanup: run 99-cleanup.http after the market flow, which uses earphoneId ----------

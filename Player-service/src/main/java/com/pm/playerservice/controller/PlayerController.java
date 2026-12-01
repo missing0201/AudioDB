@@ -23,33 +23,31 @@ public class PlayerController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('read:players')")
     public ResponseEntity<List<PlayerResponse>> getPlayers(
             @RequestParam(required = false) PlayerType type) {
         return ResponseEntity.ok().body(playerService.getPlayers(type));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('read:players')")
     public ResponseEntity<PlayerResponse> getPlayer(@PathVariable Long id) {
         return ResponseEntity.ok().body(playerService.getPlayer(id));
     }
 
 
     @PostMapping
-    @PreAuthorize("hasAuthority('create:players')")
+    @PreAuthorize("hasAuthority('admin:player')")
     public ResponseEntity<PlayerResponse> createPlayer(@Valid @RequestBody PlayerRequest playerRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(playerService.addPlayer(playerRequest));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('update:players')")
+    @PreAuthorize("hasAuthority('admin:player')")
     public ResponseEntity<PlayerResponse> updatePlayer(@PathVariable Long id,@Valid @RequestBody DacRequestDTO playerRequestDTO) {
         return ResponseEntity.ok(playerService.updatePlayer(id, playerRequestDTO));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('delete:players')")
+    @PreAuthorize("hasAuthority('admin:player')")
     public ResponseEntity<Void> deletePlayer(@PathVariable Long id){
         playerService.deletePlayer(id);
         return ResponseEntity.noContent().build();

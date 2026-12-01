@@ -27,7 +27,6 @@ public class HeadphoneController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('read:headphones')")
     @Operation(summary = "Get all headphones")
     public ResponseEntity<List<HeadphoneResponseDTO>> getHeadphones() {
         List<HeadphoneResponseDTO> headphones = headphoneService.getHeadphones();
@@ -35,7 +34,6 @@ public class HeadphoneController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('read:headphones')")
     @Operation(summary = "Get headphone by ID")
     public ResponseEntity<HeadphoneResponseDTO> getHeadphone(@PathVariable Long id) {
         HeadphoneResponseDTO headphoneResponseDTO = headphoneService.getHeadphone(id);
@@ -43,7 +41,7 @@ public class HeadphoneController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('create:headphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Put new headphones")
     public ResponseEntity<HeadphoneResponseDTO> createHeadphone(@Valid @RequestBody HeadphoneRequestDTO headphoneRequestDTO){
         HeadphoneResponseDTO headphoneResponseDTO = headphoneService.createHeadphone(headphoneRequestDTO);
@@ -51,7 +49,7 @@ public class HeadphoneController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('update:headphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "update headphone by id and new info")
     public ResponseEntity<HeadphoneResponseDTO> updateHeadphone(@PathVariable Long id,@Valid @RequestBody HeadphoneRequestDTO headphoneRequestDTO){
         HeadphoneResponseDTO headphoneResponseDTO = headphoneService.updateHeadphone(id,headphoneRequestDTO);
@@ -59,7 +57,7 @@ public class HeadphoneController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('delete:headphones')")
+    @PreAuthorize("hasAuthority('admin:personal-audio')")
     @Operation(summary = "Delete headphone by ID")
     public ResponseEntity<HeadphoneResponseDTO> deleteHeadphone(@PathVariable Long id) {
         headphoneService.deleteHeadphone(id);
