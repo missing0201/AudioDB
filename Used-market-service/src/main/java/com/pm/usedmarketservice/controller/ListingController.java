@@ -64,7 +64,7 @@ public class ListingController {
     public ListingResponse update(@PathVariable Long id,
                                   @Valid @RequestBody PatchListingRequest request,
                                   @AuthenticationPrincipal Jwt jwt, Authentication auth) {
-        return service.update(id, request, CurrentUser.id(jwt), Roles.isAdmin(auth));
+        return service.update(id, request, CurrentUser.id(jwt), Roles.isAdmin(auth), jwt.getTokenValue());
     }
 
     @DeleteMapping("/{id}")   // cancels; the row is kept for trade history

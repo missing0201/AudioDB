@@ -86,7 +86,7 @@ public class ListingService {
     }
 
     @Transactional
-    public ListingResponse update(Long id, PatchListingRequest r, String userId, boolean admin) {
+    public ListingResponse update(Long id, PatchListingRequest r, String userId, boolean admin, String token) {
         Listing l = find(id);
         requireOwnerOrAdmin(l, userId, admin);
         if (l.getStatus() != ListingStatus.ACTIVE) {
@@ -113,7 +113,21 @@ public class ListingService {
         }
         if (r.country() != null) l.setCountry(resolveCountry(r.country(), null));
         if (r.city() != null && !r.city().isBlank()) l.setCity(r.city().trim());
-        // Phase 3 adds: refuse price changes once a trade exists for this listing.
+
+        if (r.photoAssetIds() != null) {
+            List<UUID> photos = r.photoAssetIds().stream().distinct().toList();
+            if (photos.size() > MAX_PHOTOS) {
+                throw new InvalidListingException("A listing can have at most " + MAX_PHOTOS + " photos");
+            }
+            // Photos already on the listing were confirmed when they were added; only new ones need it
+            for (UUID photo : photos) {
+                if (!l.getPhotoAssetIds().contains(photo)) {
+                    media.confirm(photo, "LISTING_PHOTO", token);
+                }
+            }
+            l.getPhotoAssetIds().clear();
+            l.getPhotoAssetIds().addAll(photos);
+        }
         return ListingResponse.from(l);   // changes are saved when the transaction commits
     }
 
