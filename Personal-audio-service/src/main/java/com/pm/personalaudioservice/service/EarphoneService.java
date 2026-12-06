@@ -106,6 +106,7 @@ public class EarphoneService {
         earphone.setBrand(brand);
         earphone.setModel(earphoneRequestDTO.getModel());
         earphone.setMsrp(earphoneRequestDTO.getMsrp());
+        earphone.setImageUrl(earphoneRequestDTO.getImageUrl());
 
         syncDrivers(earphone, earphoneRequestDTO);
 

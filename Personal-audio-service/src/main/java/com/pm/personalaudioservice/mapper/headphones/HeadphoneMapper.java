@@ -18,6 +18,7 @@ public class HeadphoneMapper {
         headphoneDTO.setBrand(headphone.getBrand().getName());
         headphoneDTO.setModel(headphone.getModel());
         headphoneDTO.setMsrp(headphone.getMsrp());
+        headphoneDTO.setImageUrl(headphone.getImageUrl());
 
         List<HeadphoneDriverResponseDTO> headphoneDrivers = new ArrayList<>();
         for(Driver driver : headphone.getDrivers()){
@@ -35,6 +36,7 @@ public class HeadphoneMapper {
         Headphone headphone = new Headphone();
         headphone.setModel(headphoneRequestDTO.getModel());
         headphone.setMsrp(headphoneRequestDTO.getMsrp());
+        headphone.setImageUrl(headphoneRequestDTO.getImageUrl());
         return headphone;
     }
 }

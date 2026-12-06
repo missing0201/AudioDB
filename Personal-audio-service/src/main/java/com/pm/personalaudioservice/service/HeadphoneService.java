@@ -88,6 +88,7 @@ public class HeadphoneService {
         headphone.setBrand(brand);
         headphone.setModel(headphoneRequestDTO.getModel());
         headphone.setMsrp(headphoneRequestDTO.getMsrp());
+        headphone.setImageUrl(headphoneRequestDTO.getImageUrl());
         syncDrivers(headphone, headphoneRequestDTO);
 
         return HeadphoneMapper.toDTO(headphoneRepository.save(headphone));

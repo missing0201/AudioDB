@@ -10,6 +10,7 @@ public class HeadphoneResponseDTO {
     private String brand;
     private String model;
     private BigDecimal msrp;
+    private String imageUrl;
 
     private List<HeadphoneDriverResponseDTO> drivers = new ArrayList<>();
 
@@ -51,6 +52,14 @@ public class HeadphoneResponseDTO {
 
     public void setMsrp(BigDecimal msrp) {
         this.msrp = msrp;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public List<HeadphoneDriverResponseDTO> getDrivers() {

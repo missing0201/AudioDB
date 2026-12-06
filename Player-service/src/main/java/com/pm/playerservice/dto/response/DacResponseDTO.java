@@ -5,13 +5,14 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.pm.playerservice.model.PlayerType;
 
 @JsonPropertyOrder({
-        "id","brand","model","playerType","dacSpec"
+        "id","brand","model","imageUrl","playerType","dacSpec"
 })
 
 public final class DacResponseDTO implements PlayerResponse {
     private Long id;
     private String brand;
     private String model;
+    private String imageUrl;
     private PlayerType playerType;
     @JsonProperty("dacSpec")
     private DacSpecResponseDTO dacSpec;
@@ -30,6 +31,14 @@ public final class DacResponseDTO implements PlayerResponse {
 
     public void setBrand(String brand) {
         this.brand = brand;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getModel() {

@@ -15,6 +15,7 @@ public class DacMapper {
         dacResponseDTO.setId(player.getId());
         dacResponseDTO.setBrand(player.getBrand().getName());
         dacResponseDTO.setModel(player.getModel());
+        dacResponseDTO.setImageUrl(player.getImageUrl());
         dacResponseDTO.setPlayerType(player.getPlayerType());
 
         DacSpecResponseDTO specDto = new DacSpecResponseDTO();

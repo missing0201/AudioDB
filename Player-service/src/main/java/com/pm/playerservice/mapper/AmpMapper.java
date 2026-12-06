@@ -14,6 +14,7 @@ public class AmpMapper {
         ampResponseDTO.setId(player.getId());
         ampResponseDTO.setBrand(player.getBrand().getName());
         ampResponseDTO.setModel(player.getModel());
+        ampResponseDTO.setImageUrl(player.getImageUrl());
         ampResponseDTO.setPlayerType(player.getPlayerType());
 
         AmpSpecResponseDTO ampSpecResponseDTO = new AmpSpecResponseDTO();

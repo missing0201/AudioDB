@@ -11,6 +11,7 @@ public class ComboMapper {
         comboResponseDTO.setId(player.getId());
         comboResponseDTO.setBrand(player.getBrand().getName());
         comboResponseDTO.setModel(player.getModel());
+        comboResponseDTO.setImageUrl(player.getImageUrl());
         comboResponseDTO.setPlayerType(player.getPlayerType());
 
         comboResponseDTO.setDacSpec(DacMapper.toDTO(player).getDacSpec());

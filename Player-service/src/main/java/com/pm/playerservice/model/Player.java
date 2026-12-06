@@ -27,6 +27,10 @@ public class Player {
     @Column(nullable = false)
     private String model;
 
+    // Optional product photo (a public media-service URL)
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PlayerType playerType;

@@ -2,6 +2,7 @@ package com.pm.personalaudioservice.dto.headphones;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -18,6 +19,11 @@ public class HeadphoneRequestDTO {
 
     @NotNull
     private BigDecimal msrp;
+
+    // Optional; only our own media URLs (/api/media/<uuid>?size=...), so the catalogue can't link arbitrary sites
+    @Size(max = 500)
+    @Pattern(regexp = "^/api/media/[0-9a-fA-F-]{36}(\\?size=(thumb|medium|full))?$", message = "imageUrl must be a media-service URL")
+    private String imageUrl;
 
     private List<HeadphoneDriverRequestDTO> drivers = new ArrayList<>();
 
@@ -51,5 +57,13 @@ public class HeadphoneRequestDTO {
 
     public void setDrivers(List<HeadphoneDriverRequestDTO> drivers) {
         this.drivers = drivers;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

@@ -36,6 +36,10 @@ public class Headphone {
     @PositiveOrZero
     private BigDecimal msrp;
 
+    // Optional product photo (a public media-service URL)
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @OneToMany(mappedBy = "headphone", cascade = CascadeType.ALL,orphanRemoval = true)
     @JsonManagedReference
     private List<Driver> drivers = new ArrayList<>();

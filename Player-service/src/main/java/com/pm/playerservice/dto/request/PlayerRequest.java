@@ -15,4 +15,5 @@ import jakarta.validation.constraints.NotNull;
 public sealed interface PlayerRequest permits DacRequestDTO, AmpRequestDTO, ComboRequestDTO {
     String brand();
     String model();
+    String imageUrl();
 }

@@ -19,6 +19,7 @@ public class EarphoneMapper {
         earphoneDTO.setBrand(earphone.getBrand().getName());
         earphoneDTO.setModel(earphone.getModel());
         earphoneDTO.setMsrp(earphone.getMsrp());
+        earphoneDTO.setImageUrl(earphone.getImageUrl());
 
         List<EarphoneDriverResponseDTO> earphoneDrivers = new ArrayList<>();
         for(Driver driver : earphone.getDrivers()){
@@ -38,6 +39,7 @@ public class EarphoneMapper {
         Earphone earphone = new Earphone();
         earphone.setModel(earphoneRequestDTO.getModel());
         earphone.setMsrp(earphoneRequestDTO.getMsrp());
+        earphone.setImageUrl(earphoneRequestDTO.getImageUrl());
         return earphone;
     }
 }

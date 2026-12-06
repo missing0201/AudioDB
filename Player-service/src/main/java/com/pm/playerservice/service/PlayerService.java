@@ -63,6 +63,7 @@ public class PlayerService {
         Player player = new Player();                 // no client id, so save() does persist, not merge
         player.setBrand(brand);
         player.setModel(req.model());
+        player.setImageUrl(req.imageUrl());
         applySpecs(player, req);
         return toDTO(playerRepository.save(player));        // use the returned entity: it has the generated id
     }
@@ -80,6 +81,7 @@ public class PlayerService {
 
         player.setBrand(brand);
         player.setModel(req.model());
+        player.setImageUrl(req.imageUrl());
         applySpecs(player, req);                      // mutates existing spec objects in place
         return toDTO(player);
     }
