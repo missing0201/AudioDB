@@ -1,5 +1,9 @@
 # AudioDB
 
+**Demo Video**
+
+https://github.com/user-attachments/assets/dfc1946a-dffb-4a5b-83ad-cb4d382aacf6
+
 AudioDB is a microservice backend for audiophile gear. It stores a catalogue of earphones (IEMs), headphones and DAC/amp players, with sound signatures for the earphones. On top of the catalogue sits a community layer: user profiles, a used-gear marketplace with trades and ratings, buyer–seller messaging, and secure image uploads.
 
 It is built with Java 21 and Spring Boot 4, uses one PostgreSQL database per service, and is secured with Auth0. Every service ships as a Docker image.
