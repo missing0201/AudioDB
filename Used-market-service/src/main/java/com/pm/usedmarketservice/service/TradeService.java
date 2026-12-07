@@ -60,8 +60,11 @@ public class TradeService {
         if (listing.getStatus() != ListingStatus.ACTIVE) {
             throw new ListingStateException("The listing is no longer available");
         }
-        move(trade, TradeStatus.ACCEPTED);
+        // Claim the listing row first. Two accepts at once then queue on the same row and the loser
+        // gets a 409; updating the trades first made them deadlock on each other's trade.
         listing.setStatus(ListingStatus.RESERVED);
+        listings.flush();
+        move(trade, TradeStatus.ACCEPTED);
 
         for (Trade other : trades.findByListingIdAndStatus(listing.getId(), TradeStatus.REQUESTED)) {
             if (!other.getId().equals(trade.getId())) {
